@@ -1,0 +1,140 @@
+
+=== 1. STRATEGY SHOWDOWN: 100 units in stock, 1000 concurrent HTTP buyers (concurrency=100) ===
+{"strategy": "naive", "http_201": 1000, "http_409": 0, "http_503": 0, "conn_err": 0, "final_stock_reported": 76, "confirmed_orders_db": 1000, "units_ordered_db": 1000, "units_sold_above_inventory": 900, "lost_stock_decrements": -976, "wall_s": 2.376, "rps": 420.9, "p50_ms": 183.63, "p95_ms": 590.84, "p99_ms": 883.81}
+{"strategy": "atomic", "http_201": 100, "http_409": 900, "http_503": 0, "conn_err": 0, "final_stock_reported": 0, "confirmed_orders_db": 100, "units_ordered_db": 100, "units_sold_above_inventory": 0, "lost_stock_decrements": 0, "wall_s": 0.865, "rps": 1156.4, "p50_ms": 55.33, "p95_ms": 255.72, "p99_ms": 606.35}
+{"strategy": "pessimistic", "http_201": 100, "http_409": 900, "http_503": 0, "conn_err": 0, "final_stock_reported": 0, "confirmed_orders_db": 100, "units_ordered_db": 100, "units_sold_above_inventory": 0, "lost_stock_decrements": 0, "wall_s": 1.104, "rps": 906.0, "p50_ms": 94.2, "p95_ms": 207.21, "p99_ms": 254.58}
+{"strategy": "optimistic", "http_201": 100, "http_409": 900, "http_503": 0, "conn_err": 0, "final_stock_reported": 0, "confirmed_orders_db": 100, "units_ordered_db": 100, "units_sold_above_inventory": 0, "lost_stock_decrements": 0, "wall_s": 1.418, "rps": 705.2, "p50_ms": 63.92, "p95_ms": 658.52, "p99_ms": 932.57}
+
+=== 2. IDEMPOTENCY STORM: 500 simultaneous HTTP requests sharing ONE Idempotency-Key (stock=100, concurrency=100) ===
+{"http_requests": 500, "http_status_counts": {"200": 499, "201": 1}, "distinct_order_ids_returned": 1, "status_200_count": 499, "idempotent_replay_header_true_count": 499, "orders_rows_in_db": 1, "units_ordered_in_db": 1, "stock_remaining": 99, "wall_s": 0.236, "rps": 2114.4}
+
+=== 3. REALISTIC BUYER RETRY STORM: 200 buyers x 5 simultaneous retries each (1000 HTTP requests, stock=100, concurrency=100) ===
+{"total_http_requests": 1000, "http_status_counts": {"200": 400, "201": 100, "409": 500}, "unique_orders_created_in_db": 100, "units_ordered_in_db": 100, "stock_remaining": 0, "max_distinct_orders_per_buyer": 1, "oversold_units": 0, "wall_s": 0.991, "rps": 1008.6, "p50_ms": 54.61, "p95_ms": 353.52, "p99_ms": 548.76}
+
+=== 4. ATOMIC THROUGHPUT: 10000 HTTP requests at concurrency=100 (stock=1000, single hot SKU) ===
+{"requests": 10000, "concurrency": 100, "stock": 1000, "status_counts": {"201": 1000, "409": 9000}, "final_stock": 0, "orders_in_db": 1000, "units_ordered": 1000, "oversold_units": 0, "wall_s": 7.576, "throughput_rps": 1320.0, "p50_ms": 65.5, "p95_ms": 161.04, "p99_ms": 349.54}
+
+================ SUMMARY (JSON) ================
+{
+  "strategy_showdown": [
+    {
+      "strategy": "naive",
+      "http_201": 1000,
+      "http_409": 0,
+      "http_503": 0,
+      "conn_err": 0,
+      "final_stock_reported": 76,
+      "confirmed_orders_db": 1000,
+      "units_ordered_db": 1000,
+      "units_sold_above_inventory": 900,
+      "lost_stock_decrements": -976,
+      "wall_s": 2.376,
+      "rps": 420.9,
+      "p50_ms": 183.63,
+      "p95_ms": 590.84,
+      "p99_ms": 883.81
+    },
+    {
+      "strategy": "atomic",
+      "http_201": 100,
+      "http_409": 900,
+      "http_503": 0,
+      "conn_err": 0,
+      "final_stock_reported": 0,
+      "confirmed_orders_db": 100,
+      "units_ordered_db": 100,
+      "units_sold_above_inventory": 0,
+      "lost_stock_decrements": 0,
+      "wall_s": 0.865,
+      "rps": 1156.4,
+      "p50_ms": 55.33,
+      "p95_ms": 255.72,
+      "p99_ms": 606.35
+    },
+    {
+      "strategy": "pessimistic",
+      "http_201": 100,
+      "http_409": 900,
+      "http_503": 0,
+      "conn_err": 0,
+      "final_stock_reported": 0,
+      "confirmed_orders_db": 100,
+      "units_ordered_db": 100,
+      "units_sold_above_inventory": 0,
+      "lost_stock_decrements": 0,
+      "wall_s": 1.104,
+      "rps": 906.0,
+      "p50_ms": 94.2,
+      "p95_ms": 207.21,
+      "p99_ms": 254.58
+    },
+    {
+      "strategy": "optimistic",
+      "http_201": 100,
+      "http_409": 900,
+      "http_503": 0,
+      "conn_err": 0,
+      "final_stock_reported": 0,
+      "confirmed_orders_db": 100,
+      "units_ordered_db": 100,
+      "units_sold_above_inventory": 0,
+      "lost_stock_decrements": 0,
+      "wall_s": 1.418,
+      "rps": 705.2,
+      "p50_ms": 63.92,
+      "p95_ms": 658.52,
+      "p99_ms": 932.57
+    }
+  ],
+  "idempotency_storm": {
+    "http_requests": 500,
+    "http_status_counts": {
+      "200": 499,
+      "201": 1
+    },
+    "distinct_order_ids_returned": 1,
+    "status_200_count": 499,
+    "idempotent_replay_header_true_count": 499,
+    "orders_rows_in_db": 1,
+    "units_ordered_in_db": 1,
+    "stock_remaining": 99,
+    "wall_s": 0.236,
+    "rps": 2114.4
+  },
+  "buyer_retry_storm": {
+    "total_http_requests": 1000,
+    "http_status_counts": {
+      "200": 400,
+      "201": 100,
+      "409": 500
+    },
+    "unique_orders_created_in_db": 100,
+    "units_ordered_in_db": 100,
+    "stock_remaining": 0,
+    "max_distinct_orders_per_buyer": 1,
+    "oversold_units": 0,
+    "wall_s": 0.991,
+    "rps": 1008.6,
+    "p50_ms": 54.61,
+    "p95_ms": 353.52,
+    "p99_ms": 548.76
+  },
+  "throughput": {
+    "requests": 10000,
+    "concurrency": 100,
+    "stock": 1000,
+    "status_counts": {
+      "201": 1000,
+      "409": 9000
+    },
+    "final_stock": 0,
+    "orders_in_db": 1000,
+    "units_ordered": 1000,
+    "oversold_units": 0,
+    "wall_s": 7.576,
+    "throughput_rps": 1320.0,
+    "p50_ms": 65.5,
+    "p95_ms": 161.04,
+    "p99_ms": 349.54
+  }
+}
